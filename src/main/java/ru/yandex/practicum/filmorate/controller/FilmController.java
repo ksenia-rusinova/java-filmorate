@@ -1,53 +1,44 @@
 package ru.yandex.practicum.filmorate.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.storage.film.InMemoryFilmStorage;
 
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
 
 @Slf4j
 @RestController
 @RequestMapping("/films")
 public class FilmController {
-    private final Map<Long, Film> films = new HashMap<>();
     private static final LocalDate FIRST_RELEASE_DATE = LocalDate.of(1895, 12, 28);
-    private long nextId = 1;
+    private final InMemoryFilmStorage inMemoryFilmStorage;
+
+    @Autowired
+    public FilmController(InMemoryFilmStorage inMemoryFilmStorage) {
+        this.inMemoryFilmStorage = inMemoryFilmStorage;
+    }
 
     @GetMapping
     public Collection<Film> getFilms() {
-        return films.values();
+        return inMemoryFilmStorage.findAllFilms();
     }
 
     @PostMapping
     public Film postFilm(@RequestBody Film film) {
         validate(film);
-        film.setId(getNextId());
-        films.put(film.getId(), film);
-        log.info("film добавлен в HashMap films, id = {}", film.getId());
-        return film;
+        return inMemoryFilmStorage.addFilm(film);
     }
 
     @PutMapping
     public Film putFilm(@RequestBody Film film) {
-        if (film.getId() == null || !films.containsKey(film.getId())) {
-            log.error("film НЕ найден в HashMap films по id = {}", film.getId());
-            throw new ValidationException(HttpStatus.NOT_FOUND, "id = null или НЕ найден в HashMap films");
-        }
-
+        inMemoryFilmStorage.findFilm(film);
         validate(film);
-        films.put(film.getId(), film);
-        log.info("film обновлен в HashMap films по id = {}", film.getId());
-        return film;
-    }
-
-    private Long getNextId() {
-        return nextId++;
+        return inMemoryFilmStorage.updateFilm(film);
     }
 
     private void validate(Film film) {

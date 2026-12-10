@@ -1,52 +1,43 @@
 package ru.yandex.practicum.filmorate.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.User;
+import ru.yandex.practicum.filmorate.storage.user.InMemoryUserStorage;
 
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
 
 @Slf4j
 @RestController
 @RequestMapping("/users")
 public class UserController {
-    private final Map<Long, User> users = new HashMap<>();
-    private long nextId = 1;
+    private final InMemoryUserStorage inMemoryUserStorage;
+
+    @Autowired
+    public UserController(InMemoryUserStorage inMemoryUserStorage) {
+        this.inMemoryUserStorage = inMemoryUserStorage;
+    }
 
     @GetMapping
     public Collection<User> getUsers() {
-        return users.values();
+        return inMemoryUserStorage.findAllUsers();
     }
 
     @PostMapping
     public User postUser(@RequestBody User user) {
         validate(user);
-        user.setId(getNextId());
-        users.put(user.getId(), user);
-        log.info("user добавлен в HashMap users, id = {}", user.getId());
-        return user;
+        return inMemoryUserStorage.addUser(user);
     }
 
     @PutMapping
     public User putUser(@RequestBody User user) {
-        if (user.getId() == null || !users.containsKey(user.getId())) {
-            log.error("user НЕ найден в HashMap users по id = {}", user.getId());
-            throw new ValidationException(HttpStatus.NOT_FOUND, "id = null или НЕ найден в HashMap users");
-        }
-
+        inMemoryUserStorage.findUser(user);
         validate(user);
-        users.put(user.getId(), user);
-        log.info("user обновлен в HashMap users по id = {}", user.getId());
-        return user;
-    }
-
-    private Long getNextId() {
-        return nextId++;
+        return inMemoryUserStorage.updateUser(user);
     }
 
     private void validate(User user) {
