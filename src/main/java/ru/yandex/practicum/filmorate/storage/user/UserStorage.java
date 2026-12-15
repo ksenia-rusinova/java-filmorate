@@ -12,4 +12,6 @@ public interface UserStorage {
     User updateUser(User user);
 
     Collection<User> findAllUsers();
+
+    User getUser(Long id);
 }

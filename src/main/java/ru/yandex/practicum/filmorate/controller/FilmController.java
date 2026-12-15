@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
-import ru.yandex.practicum.filmorate.storage.film.InMemoryFilmStorage;
+import ru.yandex.practicum.filmorate.storage.film.FilmStorage;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -16,29 +16,29 @@ import java.util.Collection;
 @RequestMapping("/films")
 public class FilmController {
     private static final LocalDate FIRST_RELEASE_DATE = LocalDate.of(1895, 12, 28);
-    private final InMemoryFilmStorage inMemoryFilmStorage;
+    private final FilmStorage filmStorage;
 
     @Autowired
-    public FilmController(InMemoryFilmStorage inMemoryFilmStorage) {
-        this.inMemoryFilmStorage = inMemoryFilmStorage;
+    public FilmController(FilmStorage filmStorage) {
+        this.filmStorage = filmStorage;
     }
 
     @GetMapping
     public Collection<Film> getFilms() {
-        return inMemoryFilmStorage.findAllFilms();
+        return filmStorage.findAllFilms();
     }
 
     @PostMapping
     public Film postFilm(@RequestBody Film film) {
         validate(film);
-        return inMemoryFilmStorage.addFilm(film);
+        return filmStorage.addFilm(film);
     }
 
     @PutMapping
     public Film putFilm(@RequestBody Film film) {
-        inMemoryFilmStorage.findFilm(film);
+        filmStorage.findFilm(film);
         validate(film);
-        return inMemoryFilmStorage.updateFilm(film);
+        return filmStorage.updateFilm(film);
     }
 
     private void validate(Film film) {

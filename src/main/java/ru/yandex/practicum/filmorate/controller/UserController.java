@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.User;
-import ru.yandex.practicum.filmorate.storage.user.InMemoryUserStorage;
+import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -15,29 +15,29 @@ import java.util.Collection;
 @RestController
 @RequestMapping("/users")
 public class UserController {
-    private final InMemoryUserStorage inMemoryUserStorage;
+    private final UserStorage userStorage;
 
     @Autowired
-    public UserController(InMemoryUserStorage inMemoryUserStorage) {
-        this.inMemoryUserStorage = inMemoryUserStorage;
+    public UserController(UserStorage userStorage) {
+        this.userStorage = userStorage;
     }
 
     @GetMapping
     public Collection<User> getUsers() {
-        return inMemoryUserStorage.findAllUsers();
+        return userStorage.findAllUsers();
     }
 
     @PostMapping
     public User postUser(@RequestBody User user) {
         validate(user);
-        return inMemoryUserStorage.addUser(user);
+        return userStorage.addUser(user);
     }
 
     @PutMapping
     public User putUser(@RequestBody User user) {
-        inMemoryUserStorage.findUser(user);
+        userStorage.findUser(user);
         validate(user);
-        return inMemoryUserStorage.updateUser(user);
+        return userStorage.updateUser(user);
     }
 
     private void validate(User user) {

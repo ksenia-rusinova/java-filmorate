@@ -43,4 +43,9 @@ public class InMemoryUserStorage implements UserStorage {
     public Collection<User> findAllUsers() {
         return users.values();
     }
+
+    @Override
+    public User getUser(Long id) {
+        return users.get(id);
+    }
 }
