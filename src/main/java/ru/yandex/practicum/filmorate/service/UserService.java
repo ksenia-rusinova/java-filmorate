@@ -37,17 +37,17 @@ public class UserService {
         log.info("для user c id = {} добавлен друг с id = {}", userId, friendId);
     }
 
+    public void removeFromFriends(Long userId, Long friendId) {
+        deleteFriend(userId, friendId);
+        deleteFriend(friendId, userId);
+    }
+
     private void deleteFriend(Long userId, Long friendId) {
         User user = userStorage.getUser(userId);
 
         Set<Long> friends = user.getFriends();
         friends.remove(friendId);
         log.info("для user c id = {} удален друг с id = {}", userId, friendId);
-    }
-
-    public void removeFromFriends(Long userId, Long friendId) {
-        deleteFriend(userId, friendId);
-        deleteFriend(friendId, userId);
     }
 
     public Set<Long> getFriendsForUser(Long userId) {

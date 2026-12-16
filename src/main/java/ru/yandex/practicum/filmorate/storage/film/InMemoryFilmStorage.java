@@ -40,7 +40,12 @@ public class InMemoryFilmStorage implements FilmStorage {
     }
 
     @Override
-    public Collection<Film> findAllFilms() {
+    public Collection<Film> getAllFilms() {
         return films.values();
+    }
+
+    @Override
+    public Film getFilm(Long id) {
+        return films.get(id);
     }
 }

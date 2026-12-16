@@ -25,7 +25,7 @@ public class FilmController {
 
     @GetMapping
     public Collection<Film> getFilms() {
-        return filmStorage.findAllFilms();
+        return filmStorage.getAllFilms();
     }
 
     @PostMapping

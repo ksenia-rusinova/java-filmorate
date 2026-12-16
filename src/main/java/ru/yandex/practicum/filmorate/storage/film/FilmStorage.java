@@ -11,5 +11,7 @@ public interface FilmStorage {
 
     Film updateFilm(Film film);
 
-    Collection<Film> findAllFilms();
+    Collection<Film> getAllFilms();
+
+    Film getFilm(Long id);
 }
