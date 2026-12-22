@@ -1,9 +1,8 @@
 package ru.yandex.practicum.filmorate.storage.film;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.util.Collection;
@@ -28,7 +27,7 @@ public class InMemoryFilmStorage implements FilmStorage {
     public void findFilm(Film film) {
         if (film.getId() == null || !films.containsKey(film.getId())) {
             log.error("film НЕ найден в HashMap films по id = {}", film.getId());
-            throw new ValidationException(HttpStatus.NOT_FOUND, "id = null или НЕ найден в HashMap films");
+            throw new NotFoundException("id = null или НЕ найден в HashMap films");
         }
     }
 

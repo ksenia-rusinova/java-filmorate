@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -52,7 +53,7 @@ public class UserService {
 
     public Set<Long> getFriendsForUser(Long userId) {
         User user = userStorage.getUser(userId);
-        return user.getFriends();
+        return user.getFriends() != null ? user.getFriends() : Collections.emptySet();
     }
 
     public Set<Long> getCommonFriends(Long userId, Long otherId) {
