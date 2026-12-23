@@ -6,10 +6,13 @@ import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.service.FilmService;
 import ru.yandex.practicum.filmorate.storage.film.FilmStorage;
+import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -17,10 +20,14 @@ import java.util.Collection;
 public class FilmController {
     private static final LocalDate FIRST_RELEASE_DATE = LocalDate.of(1895, 12, 28);
     private final FilmStorage filmStorage;
+    private final FilmService filmService;
+    private final UserStorage userStorage;
 
     @Autowired
-    public FilmController(FilmStorage filmStorage) {
+    public FilmController(FilmStorage filmStorage, FilmService filmService, UserStorage userStorage) {
         this.filmStorage = filmStorage;
+        this.filmService = filmService;
+        this.userStorage = userStorage;
     }
 
     @GetMapping
@@ -45,6 +52,27 @@ public class FilmController {
         filmStorage.findFilm(film);
         validate(film);
         return filmStorage.updateFilm(film);
+    }
+
+    @PutMapping("/{id}/like/{userId}")
+    public void giveALike(@PathVariable("id") long filmId,
+                            @PathVariable("userId") long userId) {
+        validateIfFilmNotFound(filmId);
+        validateIfUserNotFound(userId);
+        filmService.giveALike(filmId, userId);
+    }
+
+    @DeleteMapping("/{id}/like/{userId}")
+    public void removeLike(@PathVariable("id") long filmId,
+                          @PathVariable("userId") long userId) {
+        validateIfFilmNotFound(filmId);
+        validateIfUserNotFound(userId);
+        filmService.removeLike(filmId, userId);
+    }
+
+    @GetMapping("/popular")
+    public List<Film> getPopularFilms(@RequestParam(required = false) Integer count) {
+        return filmService.getPopularFilms(count);
     }
 
     private void validate(Film film) {
@@ -73,6 +101,13 @@ public class FilmController {
         if (filmStorage.getFilm(id) == null) {
             log.warn("film с id = {} НЕ найден, сгенерировано исключение NotFoundException", id);
             throw new NotFoundException("film с id = " + id + " НЕ найден в системе хранения films.");
+        }
+    }
+
+    private void validateIfUserNotFound(long id) {
+        if (userStorage.getUser(id) == null) {
+            log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", id);
+            throw new NotFoundException("user с id = " + id + " НЕ найден в системе хранения users.");
         }
     }
 }
