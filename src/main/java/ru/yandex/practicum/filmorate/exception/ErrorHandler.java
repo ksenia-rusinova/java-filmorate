@@ -25,4 +25,12 @@ public class ErrorHandler {
                 ex.getMessage()
         );
     }
+
+    @ResponseStatus(HttpStatus.OK)
+    @ExceptionHandler(IllegalStateException.class)
+    public ErrorResponse handleIllegalStateException(final IllegalStateException ex) {
+        return new ErrorResponse(
+                ex.getMessage()
+        );
+    }
 }

@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.service.FilmService;
 import ru.yandex.practicum.filmorate.storage.film.FilmStorage;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
@@ -56,7 +57,7 @@ public class FilmController {
 
     @PutMapping("/{id}/like/{userId}")
     public void giveALike(@PathVariable("id") long filmId,
-                            @PathVariable("userId") long userId) {
+                          @PathVariable("userId") long userId) {
         validateIfFilmNotFound(filmId);
         validateIfUserNotFound(userId);
         filmService.giveALike(filmId, userId);
@@ -64,9 +65,10 @@ public class FilmController {
 
     @DeleteMapping("/{id}/like/{userId}")
     public void removeLike(@PathVariable("id") long filmId,
-                          @PathVariable("userId") long userId) {
+                           @PathVariable("userId") long userId) {
         validateIfFilmNotFound(filmId);
         validateIfUserNotFound(userId);
+        validateIfSetUsersWhoLikedFilmEqualsNull(filmId);
         filmService.removeLike(filmId, userId);
     }
 
@@ -108,6 +110,14 @@ public class FilmController {
         if (userStorage.getUser(id) == null) {
             log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", id);
             throw new NotFoundException("user с id = " + id + " НЕ найден в системе хранения users.");
+        }
+    }
+
+    private void validateIfSetUsersWhoLikedFilmEqualsNull(long id) {
+        Film film = filmStorage.getFilm(id);
+        if (film.getUsersWhoLikedFilm() == null) {
+            log.warn("Set usersWhoLikedFilm = null для фильма с id = {}, сгенерировано исключение IllegalStateException", id);
+            throw new IllegalStateException("Set usersWhoLikedFilm = null для фильма с id = " + id);
         }
     }
 }

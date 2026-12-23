@@ -5,13 +5,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.exception.ValidationException;
+import ru.yandex.practicum.filmorate.model.FriendResponse;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.service.UserService;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -63,22 +66,34 @@ public class UserController {
                                   @PathVariable("friendId") long friendId) {
         validateIfUserNotFound(userId);
         validateIfUserNotFound(friendId);
+        validateIfSetFriendsEqualsNull(userId);
+        validateIfSetFriendsEqualsNull(friendId);
         userService.removeFromFriends(userId, friendId);
     }
 
     @GetMapping("/{id}/friends")
-    public Set<Long> getFriendsForUser(@PathVariable("id") long userId) {
+    public List<FriendResponse> getFriendsForUser(@PathVariable("id") long userId) {
         validateIfUserNotFound(userId);
-        return userService.getFriendsForUser(userId);
+
+        Set<Long> friendIds = userService.getFriendsForUser(userId);
+        return friendIds.stream()
+                .map(FriendResponse::new)
+                .collect(Collectors.toList());
     }
 
     //список друзей, общих с другим пользователем
     @GetMapping("/{id}/friends/common/{otherId}")
-    public Set<Long> getCommonFriends(@PathVariable("id") long userId,
-                                      @PathVariable("otherId") long otherId) {
+    public List<FriendResponse> getCommonFriends(@PathVariable("id") long userId,
+                                                 @PathVariable("otherId") long otherId) {
         validateIfUserNotFound(userId);
         validateIfUserNotFound(otherId);
-        return userService.getCommonFriends(userId, otherId);
+        validateIfSetFriendsEqualsNull(userId);
+        validateIfSetFriendsEqualsNull(otherId);
+
+        Set<Long> commonFriends = userService.getCommonFriends(userId, otherId);
+        return commonFriends.stream()
+                .map(FriendResponse::new)
+                .collect(Collectors.toList());
     }
 
     private void validate(User user) {
@@ -107,6 +122,14 @@ public class UserController {
         if (userStorage.getUser(id) == null) {
             log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", id);
             throw new NotFoundException("user с id = " + id + " НЕ найден в системе хранения users.");
+        }
+    }
+
+    private void validateIfSetFriendsEqualsNull(long id) {
+        User user = userStorage.getUser(id);
+        if (user.getFriends() == null) {
+            log.warn("Set friends = null для user с id = {}, сгенерировано исключение IllegalStateException", id);
+            throw new IllegalStateException("Set friends = null для user с id = " + id);
         }
     }
 }
