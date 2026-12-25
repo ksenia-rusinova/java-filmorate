@@ -30,8 +30,11 @@ public class UserService {
     }
 
     public User getUserById(long userId) {
-        validateIfUserNotFound(userId);
-        return userStorage.getUser(userId);
+        return userStorage.getUser(userId)
+                .orElseThrow(() -> {
+                    log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", userId);
+                    return new NotFoundException("user с id = " + userId + " НЕ найден в системе хранения users.");
+                });
     }
 
     public User postUser(User user) {
@@ -40,21 +43,28 @@ public class UserService {
     }
 
     public User putUser(User user) {
-        userStorage.userExist(user);
+        Long id = user.getId();
+        userStorage.getUser(id)
+                .orElseThrow(() -> {
+                    log.error("user НЕ найден в HashMap users по id = {}", id);
+                    return new NotFoundException("id = null или НЕ найден в HashMap users");
+                });
+
         validate(user);
         return userStorage.updateUser(user);
     }
 
     public void addAsFriend(Long userId, Long friendId) {
-        validateIfUserNotFound(userId);
-        validateIfUserNotFound(friendId);
-
         addFriend(userId, friendId);
         addFriend(friendId, userId);
     }
 
     private void addFriend(Long userId, Long friendId) {
-        User user = userStorage.getUser(userId);
+        User user = userStorage.getUser(userId)
+                .orElseThrow(() -> {
+                    log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", userId);
+                    return new NotFoundException("user с id = " + userId + " НЕ найден в системе хранения users.");
+                });
 
         Set<Long> friends = user.getFriends();
         if (friends == null) {
@@ -67,17 +77,16 @@ public class UserService {
     }
 
     public void removeFromFriends(Long userId, Long friendId) {
-        validateIfUserNotFound(userId);
-        validateIfUserNotFound(friendId);
-        validateIfSetFriendsEqualsNull(userId);
-        validateIfSetFriendsEqualsNull(friendId);
-
         deleteFriend(userId, friendId);
         deleteFriend(friendId, userId);
     }
 
     private void deleteFriend(Long userId, Long friendId) {
-        User user = userStorage.getUser(userId);
+        User user = userStorage.getUser(userId)
+                .orElseThrow(() -> {
+                    log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", userId);
+                    return new NotFoundException("user с id = " + userId + " НЕ найден в системе хранения users.");
+                });
 
         Set<Long> friends = user.getFriends();
         friends.remove(friendId);
@@ -85,20 +94,25 @@ public class UserService {
     }
 
     public Set<Long> getFriendsForUser(Long userId) {
-        validateIfUserNotFound(userId);
-
-        User user = userStorage.getUser(userId);
+        User user = userStorage.getUser(userId)
+                .orElseThrow(() -> {
+                    log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", userId);
+                    return new NotFoundException("user с id = " + userId + " НЕ найден в системе хранения users.");
+                });
         return user.getFriends() != null ? user.getFriends() : Collections.emptySet();
     }
 
     public Set<Long> getCommonFriends(Long userId, Long otherId) {
-        validateIfUserNotFound(userId);
-        validateIfUserNotFound(otherId);
-        validateIfSetFriendsEqualsNull(userId);
-        validateIfSetFriendsEqualsNull(otherId);
-
-        User user = userStorage.getUser(userId);
-        User otherUser = userStorage.getUser(otherId);
+        User user = userStorage.getUser(userId)
+                .orElseThrow(() -> {
+                    log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", userId);
+                    return new NotFoundException("user с id = " + userId + " НЕ найден в системе хранения users.");
+                });
+        User otherUser = userStorage.getUser(otherId)
+                .orElseThrow(() -> {
+                    log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", otherId);
+                    return new NotFoundException("user с id = " + otherId + " НЕ найден в системе хранения users.");
+                });
 
         Set<Long> commonFriends = new HashSet<>(user.getFriends());
         commonFriends.retainAll(otherUser.getFriends());
@@ -107,21 +121,6 @@ public class UserService {
     }
 
     //валидация
-    private void validateIfUserNotFound(long id) {
-        if (userStorage.getUser(id) == null) {
-            log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", id);
-            throw new NotFoundException("user с id = " + id + " НЕ найден в системе хранения users.");
-        }
-    }
-
-    private void validateIfSetFriendsEqualsNull(long id) {
-        User user = userStorage.getUser(id);
-        if (user.getFriends() == null) {
-            log.warn("Set friends = null для user с id = {}, сгенерировано исключение IllegalStateException", id);
-            throw new IllegalStateException("Set friends = null для user с id = " + id);
-        }
-    }
-
     private void validate(User user) {
         if (user.getEmail() == null || !user.getEmail().contains("@")) {
             log.warn("Электронная почта = {}, сгенерировано исключение ValidationException", user.getEmail());

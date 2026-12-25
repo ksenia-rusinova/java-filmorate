@@ -3,12 +3,10 @@ package ru.yandex.practicum.filmorate.controller;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import ru.yandex.practicum.filmorate.model.FriendResponse;
 import ru.yandex.practicum.filmorate.model.User;
 import ru.yandex.practicum.filmorate.service.UserService;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -56,21 +54,21 @@ public class UserController {
     }
 
     @GetMapping("/{id}/friends")
-    public List<FriendResponse> getFriendsForUser(@PathVariable("id") long userId) {
+    public Set<User> getFriendsForUser(@PathVariable("id") long userId) {
 
         Set<Long> friendIds = userService.getFriendsForUser(userId);
         return friendIds.stream()
-                .map(FriendResponse::new)
-                .collect(Collectors.toList());
+                .map(userService::getUserById)
+                .collect(Collectors.toSet());
     }
 
     //список друзей, общих с другим пользователем
     @GetMapping("/{id}/friends/common/{otherId}")
-    public List<FriendResponse> getCommonFriends(@PathVariable("id") long userId,
+    public Set<User> getCommonFriends(@PathVariable("id") long userId,
                                                  @PathVariable("otherId") long otherId) {
         Set<Long> commonFriends = userService.getCommonFriends(userId, otherId);
         return commonFriends.stream()
-                .map(FriendResponse::new)
-                .collect(Collectors.toList());
+                .map(userService::getUserById)
+                .collect(Collectors.toSet());
     }
 }

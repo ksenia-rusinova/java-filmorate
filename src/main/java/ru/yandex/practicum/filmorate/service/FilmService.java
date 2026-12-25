@@ -52,10 +52,10 @@ public class FilmService {
 
         Film film = filmStorage.getFilm(filmId);
 
-        Set<Long> usersWhoLikedFilm = film.getUsersWhoLikedFilm();
+        Set<Long> usersWhoLikedFilm = film.getUserIds();
         if (usersWhoLikedFilm == null) {
             usersWhoLikedFilm = new HashSet<>();
-            film.setUsersWhoLikedFilm(usersWhoLikedFilm);
+            film.setUserIds(usersWhoLikedFilm);
         }
 
         usersWhoLikedFilm.add(userId);
@@ -69,7 +69,7 @@ public class FilmService {
 
         Film film = filmStorage.getFilm(filmId);
 
-        Set<Long> usersWhoLikedFilm = film.getUsersWhoLikedFilm();
+        Set<Long> usersWhoLikedFilm = film.getUserIds();
         usersWhoLikedFilm.remove(userId);
         log.info("пользователь с id = {} удалил лайк поставленный фильму с id = {}", userId, filmId);
     }
@@ -84,7 +84,7 @@ public class FilmService {
     }
 
     private int getLikeCount(Film film) {
-        Set<Long> usersWhoLikedFilm = film.getUsersWhoLikedFilm();
+        Set<Long> usersWhoLikedFilm = film.getUserIds();
         return usersWhoLikedFilm == null ? 0 : usersWhoLikedFilm.size();
     }
 
@@ -105,7 +105,7 @@ public class FilmService {
 
     private void validateIfSetUsersWhoLikedFilmEqualsNull(long id) {
         Film film = filmStorage.getFilm(id);
-        if (film.getUsersWhoLikedFilm() == null) {
+        if (film.getUserIds() == null) {
             log.warn("Set usersWhoLikedFilm = null для фильма с id = {}, сгенерировано исключение IllegalStateException", id);
             throw new IllegalStateException("Set usersWhoLikedFilm = null для фильма с id = " + id);
         }
