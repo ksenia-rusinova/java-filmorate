@@ -7,7 +7,7 @@ import java.util.Collection;
 public interface UserStorage {
     User addUser(User user);
 
-    void findUser(User user);
+    void userExist(User user);
 
     User updateUser(User user);
 

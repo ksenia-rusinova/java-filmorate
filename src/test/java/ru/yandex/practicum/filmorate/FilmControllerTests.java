@@ -19,9 +19,11 @@ public class FilmControllerTests {
     @BeforeEach
     void setUp() {
         filmController = new FilmController(
-                new InMemoryFilmStorage(),
-                new FilmService(new InMemoryFilmStorage()),
-                new InMemoryUserStorage());
+                new FilmService(
+                    new InMemoryFilmStorage(),
+                    new InMemoryUserStorage()
+                )
+        );
     }
 
     /**

@@ -24,7 +24,7 @@ public class InMemoryFilmStorage implements FilmStorage {
     }
 
     @Override
-    public void findFilm(Film film) {
+    public void filmExist(Film film) {
         if (film.getId() == null || !films.containsKey(film.getId())) {
             log.error("film НЕ найден в HashMap films по id = {}", film.getId());
             throw new NotFoundException("id = null или НЕ найден в HashMap films");

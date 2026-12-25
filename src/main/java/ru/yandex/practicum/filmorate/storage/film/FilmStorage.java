@@ -7,7 +7,7 @@ import java.util.Collection;
 public interface FilmStorage {
     Film addFilm(Film film);
 
-    void findFilm(Film film);
+    void filmExist(Film film);
 
     Film updateFilm(Film film);
 

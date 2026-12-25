@@ -24,7 +24,7 @@ public class InMemoryUserStorage implements UserStorage {
     }
 
     @Override
-    public void findUser(User user) {
+    public void userExist(User user) {
         if (user.getId() == null || !users.containsKey(user.getId())) {
             log.error("user НЕ найден в HashMap users по id = {}", user.getId());
             throw new NotFoundException("id = null или НЕ найден в HashMap users");
