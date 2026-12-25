@@ -1,73 +1,74 @@
 package ru.yandex.practicum.filmorate.controller;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import ru.yandex.practicum.filmorate.exception.ValidationException;
 import ru.yandex.practicum.filmorate.model.User;
+import ru.yandex.practicum.filmorate.service.UserService;
 
-import java.time.LocalDate;
 import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
 @RequestMapping("/users")
 public class UserController {
-    private final Map<Long, User> users = new HashMap<>();
-    private long nextId = 1;
+    private final UserService userService;
+
+    @Autowired
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
 
     @GetMapping
     public Collection<User> getUsers() {
-        return users.values();
+        return userService.getUsers();
+    }
+
+    @GetMapping("/{id}")
+    public User getUserById(@PathVariable("id") long userId) {
+        return userService.getUserById(userId);
     }
 
     @PostMapping
     public User postUser(@RequestBody User user) {
-        validate(user);
-        user.setId(getNextId());
-        users.put(user.getId(), user);
-        log.info("user добавлен в HashMap users, id = {}", user.getId());
-        return user;
+        return userService.postUser(user);
     }
 
     @PutMapping
     public User putUser(@RequestBody User user) {
-        if (user.getId() == null || !users.containsKey(user.getId())) {
-            log.error("user НЕ найден в HashMap users по id = {}", user.getId());
-            throw new ValidationException(HttpStatus.NOT_FOUND, "id = null или НЕ найден в HashMap users");
-        }
-
-        validate(user);
-        users.put(user.getId(), user);
-        log.info("user обновлен в HashMap users по id = {}", user.getId());
-        return user;
+        return userService.putUser(user);
     }
 
-    private Long getNextId() {
-        return nextId++;
+    @PutMapping("/{id}/friends/{friendId}")
+    public void addAsFriend(@PathVariable("id") long userId,
+                            @PathVariable("friendId") long friendId) {
+        userService.addAsFriend(userId, friendId);
     }
 
-    private void validate(User user) {
-        if (user.getEmail() == null || !user.getEmail().contains("@")) {
-            log.warn("Электронная почта = {}, сгенерировано исключение ValidationException", user.getEmail());
-            throw new ValidationException(HttpStatus.BAD_REQUEST, "Электронная почта НЕ может быть пустой и должна содержать символ @");
-        }
+    @DeleteMapping("/{id}/friends/{friendId}")
+    public void removeFromFriends(@PathVariable("id") long userId,
+                                  @PathVariable("friendId") long friendId) {
+        userService.removeFromFriends(userId, friendId);
+    }
 
-        if (user.getLogin() == null || user.getLogin().isBlank()) {
-            log.warn("Логин = {}, сгенерировано исключение ValidationException", user.getLogin());
-            throw new ValidationException(HttpStatus.BAD_REQUEST, "Логин НЕ может быть пустым и содержать пробелы");
-        }
+    @GetMapping("/{id}/friends")
+    public Set<User> getFriendsForUser(@PathVariable("id") long userId) {
 
-        if (user.getName() == null || user.getName().isBlank()) {
-            user.setName(user.getLogin());
-            log.info("если name = null или состоит из пробелов, в поле name записали значение из поля login = {}", user.getLogin());
-        }
+        Set<Long> friendIds = userService.getFriendsForUser(userId);
+        return friendIds.stream()
+                .map(userService::getUserById)
+                .collect(Collectors.toSet());
+    }
 
-        if (user.getBirthday() != null && user.getBirthday().isAfter(LocalDate.now())) {
-            log.warn("Дата рождения = {}, сгенерировано исключение ValidationException", user.getBirthday());
-            throw new ValidationException(HttpStatus.BAD_REQUEST, "Дата рождения не может быть в будущем");
-        }
+    //список друзей, общих с другим пользователем
+    @GetMapping("/{id}/friends/common/{otherId}")
+    public Set<User> getCommonFriends(@PathVariable("id") long userId,
+                                      @PathVariable("otherId") long otherId) {
+        Set<Long> commonFriends = userService.getCommonFriends(userId, otherId);
+        return commonFriends.stream()
+                .map(userService::getUserById)
+                .collect(Collectors.toSet());
     }
 }
