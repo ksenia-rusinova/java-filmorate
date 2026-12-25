@@ -2,12 +2,12 @@ package ru.yandex.practicum.filmorate.storage.film;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import ru.yandex.practicum.filmorate.exception.NotFoundException;
 import ru.yandex.practicum.filmorate.model.Film;
 
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Component
@@ -24,14 +24,6 @@ public class InMemoryFilmStorage implements FilmStorage {
     }
 
     @Override
-    public void filmExist(Film film) {
-        if (film.getId() == null || !films.containsKey(film.getId())) {
-            log.error("film НЕ найден в HashMap films по id = {}", film.getId());
-            throw new NotFoundException("id = null или НЕ найден в HashMap films");
-        }
-    }
-
-    @Override
     public Film updateFilm(Film film) {
         films.put(film.getId(), film);
         log.info("film обновлен в HashMap films по id = {}", film.getId());
@@ -44,7 +36,7 @@ public class InMemoryFilmStorage implements FilmStorage {
     }
 
     @Override
-    public Film getFilm(Long id) {
-        return films.get(id);
+    public Optional<Film> getFilm(Long id) {
+        return Optional.ofNullable(films.get(id));
     }
 }

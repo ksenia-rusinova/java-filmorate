@@ -31,8 +31,11 @@ public class FilmService {
     }
 
     public Film getFilmById(long filmId) {
-        validateIfFilmNotFound(filmId);
-        return filmStorage.getFilm(filmId);
+        return filmStorage.getFilm(filmId)
+                .orElseThrow(() -> {
+                    log.warn("film с id = {} НЕ найден, сгенерировано исключение NotFoundException", filmId);
+                    return new NotFoundException("film с id = " + filmId + " НЕ найден в системе хранения films.");
+                });
     }
 
     public Film postFilm(Film film) {
@@ -41,36 +44,47 @@ public class FilmService {
     }
 
     public Film putFilm(Film film) {
-        filmStorage.filmExist(film);
+        Long id = film.getId();
+        filmStorage.getFilm(id)
+                .orElseThrow(() -> {
+                    log.warn("film НЕ найден в HashMap films по id = {}", film.getId());
+                    return new NotFoundException("id = null или НЕ найден в HashMap films");
+                });
+
         validate(film);
         return filmStorage.updateFilm(film);
     }
 
     public void giveLike(Long filmId, Long userId) {
-        validateIfFilmNotFound(filmId);
         validateIfUserNotFound(userId);
 
-        Film film = filmStorage.getFilm(filmId);
+        Film film = filmStorage.getFilm(filmId)
+                .orElseThrow(() -> {
+                    log.warn("film с id = {} НЕ найден, сгенерировано исключение NotFoundException", filmId);
+                    return new NotFoundException("film с id = " + filmId + " НЕ найден в системе хранения films.");
+                });
 
-        Set<Long> usersWhoLikedFilm = film.getUserIds();
-        if (usersWhoLikedFilm == null) {
-            usersWhoLikedFilm = new HashSet<>();
-            film.setUserIds(usersWhoLikedFilm);
+        Set<Long> userIds = film.getUserIds();
+        if (userIds == null) {
+            userIds = new HashSet<>();
+            film.setUserIds(userIds);
         }
 
-        usersWhoLikedFilm.add(userId);
+        userIds.add(userId);
         log.info("пользователь с id = {} поставил лайк фильму с id = {}", userId, filmId);
     }
 
     public void removeLike(Long filmId, Long userId) {
-        validateIfFilmNotFound(filmId);
         validateIfUserNotFound(userId);
-        validateIfSetUsersWhoLikedFilmEqualsNull(filmId);
 
-        Film film = filmStorage.getFilm(filmId);
+        Film film = filmStorage.getFilm(filmId)
+                .orElseThrow(() -> {
+                    log.warn("film с id = {} НЕ найден, сгенерировано исключение NotFoundException", filmId);
+                    return new NotFoundException("film с id = " + filmId + " НЕ найден в системе хранения films.");
+                });
 
-        Set<Long> usersWhoLikedFilm = film.getUserIds();
-        usersWhoLikedFilm.remove(userId);
+        Set<Long> userIds = film.getUserIds();
+        userIds.remove(userId);
         log.info("пользователь с id = {} удалил лайк поставленный фильму с id = {}", userId, filmId);
     }
 
@@ -89,26 +103,12 @@ public class FilmService {
     }
 
     //валидация
-    private void validateIfFilmNotFound(long id) {
-        if (filmStorage.getFilm(id) == null) {
-            log.warn("film с id = {} НЕ найден, сгенерировано исключение NotFoundException", id);
-            throw new NotFoundException("film с id = " + id + " НЕ найден в системе хранения films.");
-        }
-    }
-
     private void validateIfUserNotFound(long id) {
-        if (userStorage.getUser(id) == null) {
-            log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", id);
-            throw new NotFoundException("user с id = " + id + " НЕ найден в системе хранения users.");
-        }
-    }
-
-    private void validateIfSetUsersWhoLikedFilmEqualsNull(long id) {
-        Film film = filmStorage.getFilm(id);
-        if (film.getUserIds() == null) {
-            log.warn("Set usersWhoLikedFilm = null для фильма с id = {}, сгенерировано исключение IllegalStateException", id);
-            throw new IllegalStateException("Set usersWhoLikedFilm = null для фильма с id = " + id);
-        }
+        userStorage.getUser(id)
+                .orElseThrow(() -> {
+                    log.error("user НЕ найден в HashMap users по id = {}", id);
+                    return new NotFoundException("id = null или НЕ найден в HashMap users");
+                });
     }
 
     private void validate(Film film) {
