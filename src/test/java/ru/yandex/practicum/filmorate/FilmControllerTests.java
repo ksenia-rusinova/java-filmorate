@@ -20,8 +20,8 @@ public class FilmControllerTests {
     void setUp() {
         filmController = new FilmController(
                 new FilmService(
-                    new InMemoryFilmStorage(),
-                    new InMemoryUserStorage()
+                        new InMemoryFilmStorage(),
+                        new InMemoryUserStorage()
                 )
         );
     }

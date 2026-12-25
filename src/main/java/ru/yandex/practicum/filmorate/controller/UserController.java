@@ -65,7 +65,7 @@ public class UserController {
     //список друзей, общих с другим пользователем
     @GetMapping("/{id}/friends/common/{otherId}")
     public Set<User> getCommonFriends(@PathVariable("id") long userId,
-                                                 @PathVariable("otherId") long otherId) {
+                                      @PathVariable("otherId") long otherId) {
         Set<Long> commonFriends = userService.getCommonFriends(userId, otherId);
         return commonFriends.stream()
                 .map(userService::getUserById)
