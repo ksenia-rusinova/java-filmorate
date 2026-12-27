@@ -4,10 +4,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import ru.yandex.practicum.filmorate.model.Film;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Component
@@ -38,5 +36,18 @@ public class InMemoryFilmStorage implements FilmStorage {
     @Override
     public Optional<Film> getFilm(Long id) {
         return Optional.ofNullable(films.get(id));
+    }
+
+    @Override
+    public List<Film> getPopularFilms(Integer count) {
+        return getAllFilms().stream()
+                .sorted(Comparator.comparingInt(this::getLikeCount).reversed())
+                .limit(count)
+                .collect(Collectors.toList());
+    }
+
+    private int getLikeCount(Film film) {
+        Set<Long> userIds = film.getUserIds();
+        return userIds.size();
     }
 }

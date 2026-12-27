@@ -11,7 +11,6 @@ import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
 import java.time.LocalDate;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -85,15 +84,7 @@ public class FilmService {
     }
 
     public List<Film> getPopularFilms(Integer count) {
-        return filmStorage.getAllFilms().stream()
-                .sorted(Comparator.comparingInt(this::getLikeCount).reversed())
-                .limit(count)
-                .collect(Collectors.toList());
-    }
-
-    private int getLikeCount(Film film) {
-        Set<Long> usersWhoLikedFilm = film.getUserIds();
-        return usersWhoLikedFilm == null ? 0 : usersWhoLikedFilm.size();
+        return filmStorage.getPopularFilms(count);
     }
 
     private void validateIfUserNotFound(long id) {
