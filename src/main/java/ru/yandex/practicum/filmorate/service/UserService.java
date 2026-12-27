@@ -11,9 +11,9 @@ import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
 import java.time.LocalDate;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -44,11 +44,7 @@ public class UserService {
 
     public User putUser(User user) {
         Long id = user.getId();
-        userStorage.getUser(id)
-                .orElseThrow(() -> {
-                    log.error("user НЕ найден в HashMap users по id = {}", id);
-                    return new NotFoundException("id = null или НЕ найден в HashMap users");
-                });
+        getUserById(id);
 
         validate(user);
         return userStorage.updateUser(user);
@@ -93,16 +89,18 @@ public class UserService {
         log.info("для user c id = {} удален друг с id = {}", userId, friendId);
     }
 
-    public Set<Long> getFriendsForUser(Long userId) {
+    public Set<User> getFriendsForUser(Long userId) {
         User user = userStorage.getUser(userId)
                 .orElseThrow(() -> {
                     log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", userId);
                     return new NotFoundException("user с id = " + userId + " НЕ найден в системе хранения users.");
                 });
-        return user.getFriends() != null ? user.getFriends() : Collections.emptySet();
+        return user.getFriends().stream()
+                .map(this::getUserById)
+                .collect(Collectors.toSet());
     }
 
-    public Set<Long> getCommonFriends(Long userId, Long otherId) {
+    public Set<User> getCommonFriends(Long userId, Long otherId) {
         User user = userStorage.getUser(userId)
                 .orElseThrow(() -> {
                     log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", userId);
@@ -117,10 +115,11 @@ public class UserService {
         Set<Long> commonFriends = new HashSet<>(user.getFriends());
         commonFriends.retainAll(otherUser.getFriends());
 
-        return commonFriends;
+        return commonFriends.stream()
+                .map(this::getUserById)
+                .collect(Collectors.toSet());
     }
 
-    //валидация
     private void validate(User user) {
         if (user.getEmail() == null || !user.getEmail().contains("@")) {
             log.warn("Электронная почта = {}, сгенерировано исключение ValidationException", user.getEmail());
@@ -142,5 +141,4 @@ public class UserService {
             throw new ValidationException("Дата рождения не может быть в будущем");
         }
     }
-    //валидация
 }

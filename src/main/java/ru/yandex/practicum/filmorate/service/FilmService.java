@@ -45,11 +45,7 @@ public class FilmService {
 
     public Film putFilm(Film film) {
         Long id = film.getId();
-        filmStorage.getFilm(id)
-                .orElseThrow(() -> {
-                    log.warn("film НЕ найден в HashMap films по id = {}", film.getId());
-                    return new NotFoundException("id = null или НЕ найден в HashMap films");
-                });
+        getFilmById(id);
 
         validate(film);
         return filmStorage.updateFilm(film);
@@ -89,11 +85,9 @@ public class FilmService {
     }
 
     public List<Film> getPopularFilms(Integer count) {
-        int limit = count == null ? 10 : count;
-
         return filmStorage.getAllFilms().stream()
                 .sorted(Comparator.comparingInt(this::getLikeCount).reversed())
-                .limit(limit)
+                .limit(count)
                 .collect(Collectors.toList());
     }
 
@@ -102,12 +96,11 @@ public class FilmService {
         return usersWhoLikedFilm == null ? 0 : usersWhoLikedFilm.size();
     }
 
-    //валидация
     private void validateIfUserNotFound(long id) {
         userStorage.getUser(id)
                 .orElseThrow(() -> {
-                    log.error("user НЕ найден в HashMap users по id = {}", id);
-                    return new NotFoundException("id = null или НЕ найден в HashMap users");
+                    log.warn("user с id = {} НЕ найден, сгенерировано исключение NotFoundException", id);
+                    return new NotFoundException("user с id = " + id + " НЕ найден в системе хранения users.");
                 });
     }
 
@@ -132,5 +125,4 @@ public class FilmService {
             throw new ValidationException("Продолжительность фильма должна != 0 и быть положительным числом");
         }
     }
-    //валидация
 }
